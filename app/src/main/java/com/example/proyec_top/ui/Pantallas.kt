@@ -41,8 +41,10 @@ import com.example.proyec_top.R
 import com.example.proyec_top.model.*
 import com.example.proyec_top.viewmodel.TopSecurityViewModel
 import androidx.compose.animation.core.*
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
+import androidx.compose.ui.text.style.TextOverflow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -292,6 +294,7 @@ fun MainAppScreen(vm: TopSecurityViewModel) {
         }
     }
 }
+
 // 1. LOGIN REDISEÑADO
 @Composable
 fun LoginScreen(onIngresar: (String, String) -> Unit) {
@@ -613,32 +616,15 @@ fun ListaIncidenciasScreen(
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "${caso.id} • ${caso.categoria}",
-                                fontWeight = FontWeight.Bold,
-                                color = NavyMid,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = colorEstado.copy(alpha = 0.14f)
-                            ) {
-                                Text(
-                                    text = caso.estado.display,
-                                    color = colorEstado,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
+                        // 1. PRIMERO: Caso, Categoría/Sector y Descripción
+                        Text(
+                            text = "${caso.id} • ${caso.categoria}",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = NavyMid
+                        )
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -649,7 +635,7 @@ fun ListaIncidenciasScreen(
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                "Sector: ${caso.sectorReferencial}",
+                                text = caso.sectorReferencial,
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.Medium
@@ -657,11 +643,85 @@ fun ListaIncidenciasScreen(
                         }
 
                         Text(
-                            caso.descripcion,
+                            text = caso.descripcion,
                             maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+
+                        // 2. SEGUNDO: Fecha
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Default.DateRange,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = "Ingreso: ${caso.fechaIngreso}",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = 0.5f
+                            )
+                        )
+
+                        // 3. ÚLTIMO: Estado, Prioridad y Responsable
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = colorEstado.copy(alpha = 0.14f)
+                                ) {
+                                    Text(
+                                        text = caso.estado.display,
+                                        color = colorEstado,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 11.sp,
+                                        modifier = Modifier.padding(
+                                            horizontal = 10.dp,
+                                            vertical = 4.dp
+                                        )
+                                    )
+                                }
+
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = NavyMid.copy(alpha = 0.10f)
+                                ) {
+                                    Text(
+                                        text = caso.prioridad.name,
+                                        color = NavyMid,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 11.sp,
+                                        modifier = Modifier.padding(
+                                            horizontal = 10.dp,
+                                            vertical = 4.dp
+                                        )
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = caso.unidadAsignada,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(start = 8.dp)
+                            )
+                        }
                     }
                 }
             }
